@@ -1,0 +1,107 @@
+erDiagram
+    USER ||--o{ COURSE : "teaches (instructor_id)"
+    USER ||--o{ ENROLLMENT : "enrolls as student"
+    CATEGORY ||--o{ COURSE : categorizes
+    COURSE ||--o{ MODULE : contains
+    MODULE ||--o{ LESSON : contains
+    MODULE ||--o| QUIZ : "has one"
+    QUIZ ||--o{ QUESTION : contains
+    QUESTION ||--o{ QUESTION_OPTION : "has options (1 correct)"
+    COURSE ||--o{ ENROLLMENT : has
+    COURSE ||--o{ REVIEW : receives
+    USER ||--o{ REVIEW : writes
+    USER ||--o{ LESSON_PROGRESS : tracks
+    LESSON ||--o{ LESSON_PROGRESS : "tracked by"
+    USER ||--o{ QUIZ_ATTEMPT : attempts
+    QUIZ ||--o{ QUIZ_ATTEMPT : "attempted by"
+    QUIZ_ATTEMPT ||--o{ QUIZ_ATTEMPT_ANSWER : records
+    LESSON ||--o{ LESSON_COMMENT : "Q&A on"
+    LESSON_COMMENT ||--o{ LESSON_COMMENT : "replies (self-referential)"
+
+    USER {
+        int id PK
+        string name
+        string email
+        string status "active, pending, suspended"
+    }
+    CATEGORY {
+        int id PK
+        string name
+    }
+    COURSE {
+        int id PK
+        int instructor_id FK
+        int category_id FK
+        string title
+        string status "draft, published, archived"
+    }
+    MODULE {
+        int id PK
+        int course_id FK
+        string title
+        int order
+    }
+    LESSON {
+        int id PK
+        int module_id FK
+        string title
+        string content_type "text, video, resource"
+        int order
+    }
+    QUIZ {
+        int id PK
+        int module_id FK
+        string title
+        int pass_score_percent
+    }
+    QUESTION {
+        int id PK
+        int quiz_id FK
+        string question_text
+    }
+    QUESTION_OPTION {
+        int id PK
+        int question_id FK
+        string option_text
+        bool is_correct
+    }
+    ENROLLMENT {
+        int id PK
+        int student_id FK
+        int course_id FK
+        string status "active, completed"
+    }
+    LESSON_PROGRESS {
+        int id PK
+        int student_id FK
+        int lesson_id FK
+        bool is_completed
+        int progress_percentage
+    }
+    QUIZ_ATTEMPT {
+        int id PK
+        int student_id FK
+        int quiz_id FK
+        int score_percent
+        bool passed
+    }
+    QUIZ_ATTEMPT_ANSWER {
+        int id PK
+        int quiz_attempt_id FK
+        int question_id FK
+        int selected_option_id FK
+    }
+    REVIEW {
+        int id PK
+        int course_id FK
+        int student_id FK
+        int rating
+        string comment
+    }
+    LESSON_COMMENT {
+        int id PK
+        int lesson_id FK
+        int user_id FK
+        int parent_id FK "self-referential"
+        string body
+    }
